@@ -1,0 +1,5 @@
+# ty: type checking for the backend (`make typecheck`, pre-commit).
+[environment]
+python = ".venv"
+root = ["."]
+python-version = "3.13"

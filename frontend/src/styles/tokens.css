@@ -1,0 +1,247 @@
+/*
+ * Design tokens: the colour scales and semantic colours, light and dark.
+ * Only `:root` and `.dark` blocks of custom properties belong here; index.css
+ * maps them to Tailwind classes.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Électrique — primary: actions, links, selection. A bright indigo that
+     breaks with the usual muted SaaS blues; white text holds from 500 up. */
+  --electric-50: #eef0ff;
+  --electric-100: #e0e3ff;
+  --electric-200: #c6cbff;
+  --electric-300: #a3a7ff;
+  --electric-400: #7f80fb;
+  --electric-500: #5b5bf7;
+  --electric-600: #4a43eb;
+  --electric-700: #3d35cf;
+  --electric-800: #322ea7;
+  --electric-900: #2d2c84;
+
+  /* Flamme — the loud accent: attention, counters, highlights. Small doses. */
+  --flame-50: #fff4ed;
+  --flame-100: #ffe6d4;
+  --flame-200: #ffc9a8;
+  --flame-300: #ffa370;
+  --flame-400: #ff7a3d;
+  --flame-500: #ff5a1f;
+  --flame-600: #f03f0c;
+  --flame-700: #c72d0b;
+  --flame-800: #9e2611;
+  --flame-900: #7f2311;
+
+  /* Menthe — success. */
+  --mint-50: #ebfef5;
+  --mint-100: #d0fbe6;
+  --mint-200: #a5f5d1;
+  --mint-300: #6bebb7;
+  --mint-400: #30d898;
+  --mint-500: #16c47f;
+  --mint-600: #0a9f67;
+  --mint-700: #097f56;
+  --mint-800: #0b6446;
+  --mint-900: #0a523b;
+
+  /* Copper — accent. 500 = RLD cuivre, 700 = RLD cuivre profond. */
+  --copper-50: #fcf5ef;
+  --copper-100: #f7e6d6;
+  --copper-200: #eecaab;
+  --copper-300: #e1a97d;
+  --copper-400: #d08b56;
+  --copper-500: #b9743f;
+  --copper-600: #9d5e32;
+  --copper-700: #7e4e2a;
+  --copper-800: #643e23;
+  --copper-900: #4d301c;
+
+  /* Neutre — clean, slightly cool greys that let the colours pop. */
+  --neutral-50: #f7f7f9;
+  --neutral-100: #efeff3;
+  --neutral-200: #e2e2e8;
+  --neutral-300: #cbcbd4;
+  --neutral-400: #a0a0ad;
+  --neutral-500: #767684;
+  --neutral-600: #5a5a67;
+  --neutral-700: #43434e;
+  --neutral-800: #2a2a33;
+  --neutral-900: #16161d;
+
+  /* Semantic tokens */
+  --background: var(--neutral-50);
+  --foreground: var(--neutral-900);
+  --card: #ffffff;
+  --card-foreground: var(--neutral-900);
+  --popover: #ffffff;
+  --popover-foreground: var(--neutral-900);
+  --primary: var(--electric-500);
+  --primary-hover: var(--electric-600);
+  --primary-foreground: #ffffff;
+  --secondary: var(--neutral-100);
+  --secondary-foreground: var(--neutral-900);
+  --muted: var(--neutral-100);
+  --muted-foreground: var(--neutral-600);
+  --accent: var(--neutral-100);
+  --accent-foreground: var(--neutral-900);
+  --border: var(--neutral-200);
+  --input: #8b8b99;
+  --ring: var(--electric-400);
+
+  --brand: var(--flame-500);
+  /* Loud accent (flame): active item, counters, selection */
+  --highlight: var(--flame-500);
+  --highlight-soft: var(--flame-50);
+  --highlight-foreground: var(--flame-700);
+  --brand-text: var(--flame-700);
+
+  --success: var(--mint-600);
+  --success-soft: var(--mint-100);
+  --success-soft-foreground: var(--mint-800);
+  --warning: #c97a00;
+  --warning-soft: #fff1cc;
+  --warning-soft-foreground: #8a5200;
+  /* The page's one real button: a deep indigo, filled. */
+  --action: var(--electric-600);
+  --action-hover: var(--electric-700);
+  --action-foreground: #fff;
+  --danger: #e5383b;
+  --danger-soft: #ffe8e8;
+  --danger-soft-foreground: #b42324;
+  /* Filled red buttons: white text needs 4.5:1, which --danger misses. */
+  --danger-strong: #c42a2d;
+  --destructive: var(--danger);
+  --info-soft: var(--electric-50);
+  --info-soft-foreground: var(--electric-700);
+
+  --chart-1: var(--electric-500);
+  --chart-2: var(--flame-500);
+  --chart-3: var(--electric-300);
+  --chart-4: var(--mint-500);
+  --chart-5: var(--neutral-400);
+
+  /* App shell: warm grey frame, content as a raised light panel (inset sidebar) */
+  --sidebar: var(--neutral-100);
+  --sidebar-foreground: var(--neutral-800);
+  --sidebar-primary: var(--electric-500);
+  --sidebar-primary-foreground: #ffffff;
+  /* Hover tint, lighter than the active item (white) */
+  /* Selection: a grey tint a step above hover (Linear, Notion), no card */
+  --sidebar-hover: rgb(23 25 28 / 0.04);
+  --sidebar-accent: rgb(23 25 28 / 0.075);
+  --sidebar-accent-foreground: var(--neutral-900);
+  --sidebar-border: var(--neutral-200);
+  --sidebar-ring: var(--electric-400);
+}
+
+/* Dark theme (the theme switch, app/theme.ts). The scales are redefined rather than
+   each component: tints (50–200) become deep tones, text shades (700–900)
+   become light, the neutrals run the other way. So `bg-electric-50
+   text-electric-700` or `bg-neutral-100` keep their meaning in both themes.
+*/
+.dark {
+  /* Dark: the light theme's indigo, deep enough for white text (4.5:1);
+     the dark electric scale runs lighter. */
+  --action: #4f4ae8;
+  --action-hover: #5d59ee;
+  --action-foreground: #fff;
+  color-scheme: dark;
+
+  --electric-50: #1d1e3d;
+  --electric-100: #25275a;
+  --electric-200: #313476;
+  --electric-300: #4c4fb0;
+  --electric-400: #6f71f2;
+  --electric-500: #6b6bfa;
+  --electric-600: #8282fb;
+  --electric-700: #a9adff;
+  --electric-800: #c6caff;
+  --electric-900: #e0e3ff;
+
+  --flame-50: #2e1a12;
+  --flame-100: #4a2414;
+  --flame-200: #6e3016;
+  --flame-300: #b04a1c;
+  --flame-400: #f0632a;
+  --flame-500: #ff6a2e;
+  --flame-600: #ff8352;
+  --flame-700: #ffa274;
+  --flame-800: #ffc6a6;
+  --flame-900: #ffe6d4;
+
+  --mint-50: #0f2a20;
+  --mint-100: #123829;
+  --mint-200: #164a36;
+  --mint-300: #1d7a56;
+  --mint-400: #23b37b;
+  --mint-500: #2bd08f;
+  --mint-600: #3ddc9c;
+  --mint-700: #6ee8b8;
+  --mint-800: #a5f5d1;
+  --mint-900: #d0fbe6;
+
+  --copper-50: #2a1e15;
+  --copper-100: #3b2a1c;
+  --copper-200: #553b26;
+  --copper-300: #8a5f3c;
+  --copper-400: #c08050;
+  --copper-500: #d08b56;
+  --copper-600: #e1a97d;
+  --copper-700: #eecaab;
+  --copper-800: #f7e6d6;
+  --copper-900: #fcf5ef;
+
+  --neutral-50: #121216;
+  --neutral-100: #1b1b21;
+  --neutral-200: #2a2a32;
+  --neutral-300: #3a3a44;
+  --neutral-400: #5c5c69;
+  --neutral-500: #80808d;
+  --neutral-600: #a3a3b0;
+  --neutral-700: #c5c5cf;
+  --neutral-800: #e0e0e6;
+  --neutral-900: #f2f2f5;
+
+  --background: var(--neutral-50);
+  --foreground: var(--neutral-900);
+  --card: #1e1e25;
+  --card-foreground: var(--neutral-900);
+  --popover: #202028;
+  --popover-foreground: var(--neutral-900);
+  --primary: var(--electric-500);
+  --primary-hover: var(--electric-400);
+  --primary-foreground: #ffffff;
+  --secondary: var(--neutral-100);
+  --muted: var(--neutral-100);
+  --muted-foreground: var(--neutral-600);
+  --accent: var(--neutral-200);
+  --border: var(--neutral-200);
+  --input: #4a4a56;
+  --ring: var(--electric-400);
+
+  --highlight-soft: var(--flame-50);
+  --highlight-foreground: var(--flame-700);
+  --brand-text: var(--flame-700);
+
+  --success: var(--mint-600);
+  --success-soft: var(--mint-100);
+  --success-soft-foreground: var(--mint-800);
+  --warning: #f0a83a;
+  --warning-soft: #33260c;
+  --warning-soft-foreground: #f7c977;
+  --danger: #ff5c5f;
+  --danger-soft: #3a1717;
+  --danger-soft-foreground: #ffa3a4;
+  --danger-strong: #d93336;
+  --info-soft: var(--electric-50);
+  --info-soft-foreground: var(--electric-700);
+
+  --sidebar: var(--neutral-50);
+  --sidebar-foreground: var(--neutral-800);
+  --sidebar-hover: rgb(255 255 255 / 0.04);
+  --sidebar-accent: rgb(255 255 255 / 0.08);
+  --sidebar-accent-foreground: var(--neutral-900);
+  --sidebar-border: var(--neutral-200);
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 8px -2px rgb(0 0 0 / 0.4);
+}

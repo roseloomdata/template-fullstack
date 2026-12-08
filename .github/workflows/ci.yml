@@ -1,0 +1,247 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A newer push to a pull request replaces its run; on main every run goes to
+# the end, so a deploy is never cut halfway (they queue instead).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Read-only by default; a job asks for more only when it needs it.
+permissions:
+  contents: read
+
+# Third-party actions are pinned by commit (a tag can be moved); Dependabot
+# keeps the pins current (.github/dependabot.yml).
+jobs:
+  # What this push or pull request touches: the app (anything but the docs).
+  # A change to the docs alone runs nothing; a change to this workflow runs
+  # everything.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          app=false
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            # A new branch or a rewritten history: nothing to compare with.
+            app=true
+          else
+            while IFS= read -r file; do
+              case "$file" in
+                .github/workflows/*) app=true ;;
+                docs/* | *.md | .claude/* | LICENSE*) ;;
+                *) app=true ;;
+              esac
+            done < <(git diff --name-only "$BASE" "$GITHUB_SHA")
+          fi
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+          echo "App changed: $app" >> "$GITHUB_STEP_SUMMARY"
+
+  # Pull request titles follow Conventional Commits: squash-merging makes the
+  # title the commit message on main.
+  pr-title:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Conventional Commits
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?!?: .+'
+          if ! printf '%s' "$TITLE" | grep -Eq "$pattern"; then
+            echo "::error::The title must follow Conventional Commits: type(scope)!: description"
+            exit 1
+          fi
+
+  backend:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.6-alpine
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app -d app_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://app:app@localhost:5432/app_test
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Lint
+        # Includes bandit (S), complexity (C90) and size (PLR09xx) rules.
+        run: uv run ruff check .
+      - name: Format
+        run: uv run ruff format --check .
+      - name: Types
+        run: uv run ty check app
+      # Known vulnerabilities in the production dependencies, as locked.
+      - name: Audit dependencies
+        run: |
+          uv export --frozen --no-dev --no-emit-project -q -o "$RUNNER_TEMP/requirements.txt"
+          uvx pip-audit@2.10.1 -r "$RUNNER_TEMP/requirements.txt" --strict --disable-pip --progress-spinner off
+      # Cyclomatic complexity: the report in the Summary tab, then the gate
+      # (no block worse than C, no module worse than B, an average of A).
+      - name: Complexity
+        run: |
+          {
+            echo "### Complexity (blocks graded C or worse)"
+            echo '```'
+            uv run radon cc app -n C -s
+            uv run radon cc app -a -s | tail -1
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          uv run xenon app --max-absolute C --max-modules B --max-average A
+      - name: Tests
+        run: uv run coverage run -m pytest -q
+      # Line and branch coverage (pyproject.toml): in the log, and in the
+      # job's Summary tab, where it reads without opening the log.
+      - name: Coverage
+        if: success() || failure()
+        run: |
+          uv run coverage report
+          uv run coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      # Known vulnerabilities in what ships to the browser (high and above).
+      - name: Audit dependencies
+        run: npm audit --omit=dev --audit-level=high
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      # Copy-pasted code across the backend and the frontend: the report in
+      # the Summary tab; more than 1 % duplicated fails.
+      - name: Duplication
+        working-directory: .
+        run: |
+          status=0
+          npx --yes jscpd@4.3.0 backend/app frontend/src --min-tokens 70 \
+            --ignore "**/schema.d.ts,**/locales/**,**/components/ui/**" \
+            --reporters console,markdown --output "$RUNNER_TEMP/jscpd" \
+            --threshold 1 || status=$?
+          cat "$RUNNER_TEMP/jscpd/jscpd-report.md" >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+  # Known vulnerabilities in the lockfiles, misconfigurations (Dockerfile) and secrets committed by mistake, across the repository.
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.70.0
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig,secret
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          # Its own database cache sits in the workspace.
+          skip-dirs: .cache
+          format: table
+          output: trivy.txt
+          exit-code: '1'
+          # The vulnerability database is kept between runs.
+          cache: true
+      - name: Report
+        if: success() || failure()
+        run: |
+          {
+            echo "### Trivy (HIGH and CRITICAL)"
+            echo '```'
+            cat trivy.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # Production: only main, only once every job that ran passes. GitHub pushes
+  # the commit to Clever Cloud (which has no access to GitHub), where the app
+  # is built from the Dockerfile. Deployed only when its files differ from
+  # what it runs (its deployed commit, read from Clever Cloud). Secrets and
+  # the app id live in the « prod » environment (Settings › Environments).
+  # Without CLEVER_TOKEN (a fresh repository), the job does nothing.
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !failure() && !cancelled() && needs.changes.outputs.app == 'true'
+    needs: [changes, backend, frontend, security]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    environment: prod
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      CLEVER_TOKEN: ${{ secrets.CLEVER_TOKEN }}
+      CLEVER_SECRET: ${{ secrets.CLEVER_SECRET }}
+      CLEVER_APP_ID: ${{ secrets.CLEVER_APP_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Clever Cloud receives the commit as a git push: the whole history.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Deploy the app to Clever Cloud
+        run: |
+          if [ -z "$CLEVER_TOKEN" ] || [ -z "$CLEVER_APP_ID" ]; then
+            echo "Clever Cloud is not configured (CLEVER_TOKEN, CLEVER_APP_ID): not deployed." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          npx --yes clever-tools@5.4.0 link "$CLEVER_APP_ID" --alias app
+          deployed=$(npx --yes clever-tools@5.4.0 status --alias app --format json | jq -r '.commit // empty')
+          if [ -n "$deployed" ] && git cat-file -e "$deployed^{commit}" 2>/dev/null &&
+            git diff --quiet "$deployed" HEAD -- . ':(exclude)docs' ':(exclude)*.md' ':(exclude).github' ':(exclude).claude'; then
+            echo "The app is unchanged since its deployed commit: not deployed." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            npx --yes clever-tools@5.4.0 deploy --alias app --same-commit-policy rebuild
+          fi

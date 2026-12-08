@@ -1,0 +1,88 @@
+# Checks run on every commit, and on its message (install once with `make hooks`).
+# The tools come from backend/uv.lock and frontend/package-lock.json, so the
+# hooks, `make lint` and CI run the same versions.
+default_install_hook_types: [pre-commit, commit-msg]
+# Hooks without `stages` run on the staged files only, never on the message.
+default_stages: [pre-commit]
+fail_fast: false
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+        exclude: ^frontend/tsconfig.*\.json$ # JSON with comments
+      - id: end-of-file-fixer
+        exclude: ^frontend/src/api/schema\.d\.ts$
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+        exclude: ^frontend/src/api/schema\.d\.ts$
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+      - id: detect-private-key
+
+  # Commit messages follow Conventional Commits (https://www.conventionalcommits.org):
+  # `type(scope)!: description`, e.g. `feat(items): add a due date`.
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.5.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args: [--strict, feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert]
+
+  - repo: local
+    hooks:
+      # Secrets never enter the repository (see CLAUDE.md).
+      - id: no-secrets
+        name: no secrets
+        language: fail
+        entry: never commit .env files or .playwright-mcp/ (secrets and personal data)
+        files: (^|/)\.env(\..+)?$|^\.playwright-mcp/
+        exclude: \.env\.example$
+
+      # Backend
+      - id: ruff-check
+        name: ruff check
+        language: system
+        entry: uv run --project backend ruff check --fix --force-exclude
+        types_or: [python, pyi]
+        files: ^backend/
+      - id: ruff-format
+        name: ruff format
+        language: system
+        entry: uv run --project backend ruff format --force-exclude
+        types_or: [python, pyi]
+        files: ^backend/
+      - id: ty
+        name: ty check
+        language: system
+        # The app's code.
+        entry: uv run --project backend ty check --project backend backend/app
+        pass_filenames: false
+        files: ^backend/(.*\.py|pyproject\.toml|uv\.lock)$
+
+      # Frontend
+      - id: oxlint
+        name: oxlint
+        language: system
+        entry: frontend/node_modules/.bin/oxlint -c frontend/.oxlintrc.json --fix
+        files: ^frontend/.*\.(ts|tsx|js|jsx|mjs)$
+        # Generated, and ignored by oxlint: alone it would make oxlint fail
+        # with « No files found to lint ».
+        exclude: ^frontend/src/api/schema\.d\.ts$
+      - id: prettier
+        name: prettier
+        language: system
+        # From frontend/, where the Tailwind plugin and .prettierignore resolve.
+        entry: bash -c 'cd frontend && node_modules/.bin/prettier --write --ignore-unknown --log-level warn "${@#frontend/}"' --
+        files: ^frontend/
+        exclude: ^frontend/src/api/schema\.d\.ts$
+      - id: tsc
+        name: tsc
+        language: system
+        entry: npm --prefix frontend run --silent typecheck
+        pass_filenames: false
+        files: ^frontend/(.*\.(ts|tsx)|tsconfig.*\.json|package(-lock)?\.json)$

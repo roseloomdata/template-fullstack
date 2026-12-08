@@ -1,0 +1,283 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource/dm-mono/400.css";
+@import "@fontsource/dm-mono/500.css";
+@import "@fontsource-variable/newsreader/opsz.css";
+@import "./styles/tokens.css";
+
+/*
+ * Design system. Scales derived from the Rose Loom Data palette
+ * (roseloomdata/design-system): the brand's own values sit inside each scale
+ * (copper-500, copper-700, neutral-900). The dark theme (.dark on <html>,
+ * set by app/theme.ts) redefines the scales in styles/tokens.css.
+ */
+
+/* dark: variants apply under .dark, set on <html> by the theme preference. */
+@custom-variant dark (&:is(.dark *));
+
+/* Notion's quiet rows: an action shows when its group (`group`) is hovered
+   or holds the keyboard focus, and while its menu is open; always on touch
+   screens, which have no hover. */
+@utility hover-reveal {
+  @media (hover: hover) and (pointer: fine) {
+    /* No fade: hover answers at once, as Linear's (a fade read as lag). */
+    opacity: 0;
+    /* Keyboard focus only: after a menu closes, focus comes back to the
+       button, and a mouse user expects it gone once the pointer leaves. */
+    :where(.group):hover &,
+    :where(.group):has(:focus-visible) &,
+    &:focus-visible,
+    &[data-popup-open] {
+      opacity: 1;
+    }
+  }
+}
+
+/*
+ * Touch target: on phones (under 48rem), a small control (an "×" in a chip,
+ * a text action) gets an invisible 44 px hit area, centred on it, without
+ * changing its look. From the tablet on, the pointer is precise and the hit
+ * area is the control itself.
+ */
+@utility hit-area {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    transform: translate(-50%, -50%);
+  }
+  @media (width >= 48rem) {
+    &::after {
+      content: none;
+    }
+  }
+}
+
+@theme inline {
+  --font-sans:
+    "DM Sans Variable", "DM Sans", -apple-system, "Segoe UI", Helvetica, Arial,
+    sans-serif;
+  --font-heading: var(--font-sans);
+  /* The signature: a serif for the large titles only, its optical size
+     following the size; every other text is DM Sans. */
+  --font-display:
+    "Newsreader Variable", ui-serif, Georgia, "Times New Roman", serif;
+  --font-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Color scales, usable as Tailwind classes (bg-electric-50, text-flame-700…) */
+  --color-electric-50: var(--electric-50);
+  --color-electric-100: var(--electric-100);
+  --color-electric-200: var(--electric-200);
+  --color-electric-300: var(--electric-300);
+  --color-electric-400: var(--electric-400);
+  --color-electric-500: var(--electric-500);
+  --color-electric-600: var(--electric-600);
+  --color-electric-700: var(--electric-700);
+  --color-electric-800: var(--electric-800);
+  --color-electric-900: var(--electric-900);
+  --color-flame-50: var(--flame-50);
+  --color-flame-100: var(--flame-100);
+  --color-flame-200: var(--flame-200);
+  --color-flame-300: var(--flame-300);
+  --color-flame-400: var(--flame-400);
+  --color-flame-500: var(--flame-500);
+  --color-flame-600: var(--flame-600);
+  --color-flame-700: var(--flame-700);
+  --color-flame-800: var(--flame-800);
+  --color-flame-900: var(--flame-900);
+  --color-mint-50: var(--mint-50);
+  --color-mint-100: var(--mint-100);
+  --color-mint-200: var(--mint-200);
+  --color-mint-300: var(--mint-300);
+  --color-mint-400: var(--mint-400);
+  --color-mint-500: var(--mint-500);
+  --color-mint-600: var(--mint-600);
+  --color-mint-700: var(--mint-700);
+  --color-mint-800: var(--mint-800);
+  --color-mint-900: var(--mint-900);
+  --color-copper-50: var(--copper-50);
+  --color-copper-100: var(--copper-100);
+  --color-copper-200: var(--copper-200);
+  --color-copper-300: var(--copper-300);
+  --color-copper-400: var(--copper-400);
+  --color-copper-500: var(--copper-500);
+  --color-copper-600: var(--copper-600);
+  --color-copper-700: var(--copper-700);
+  --color-copper-800: var(--copper-800);
+  --color-copper-900: var(--copper-900);
+  --color-neutral-50: var(--neutral-50);
+  --color-neutral-100: var(--neutral-100);
+  --color-neutral-200: var(--neutral-200);
+  --color-neutral-300: var(--neutral-300);
+  --color-neutral-400: var(--neutral-400);
+  --color-neutral-500: var(--neutral-500);
+  --color-neutral-600: var(--neutral-600);
+  --color-neutral-700: var(--neutral-700);
+  --color-neutral-800: var(--neutral-800);
+  --color-neutral-900: var(--neutral-900);
+
+  /* Semantic colors used by components */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Brand accent (copper): rules, bullets, highlights. Text uses brand-text. */
+  --color-brand: var(--brand);
+  --color-highlight: var(--highlight);
+  --color-highlight-soft: var(--highlight-soft);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-brand-text: var(--brand-text);
+
+  /* Statuses: solid for icons, soft (tinted background + dark text) for badges */
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-foreground: var(--success-soft-foreground);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-soft-foreground: var(--warning-soft-foreground);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-action-foreground: var(--action-foreground);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-strong: var(--danger-strong);
+  --color-danger-soft-foreground: var(--danger-soft-foreground);
+  --color-info-soft: var(--info-soft);
+  --color-info-soft-foreground: var(--info-soft-foreground);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Buttons and fields use rounded-lg, cards rounded-xl, badges are pills */
+  --radius-sm: 6px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-4xl: 24px;
+
+  --shadow-card:
+    0 1px 2px rgb(23 25 28 / 0.04), 0 2px 8px -2px rgb(23 25 28 / 0.06);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  html {
+    @apply font-sans;
+  }
+
+  /* Autofilled fields keep our input colours instead of the browser's pale
+     blue or yellow: its background is held back by an endless transition. */
+  input:-webkit-autofill,
+  input:autofill {
+    -webkit-text-fill-color: var(--foreground);
+    caret-color: var(--foreground);
+    transition:
+      background-color 600000s 0s,
+      color 600000s 0s;
+  }
+
+  /*
+   * One cursor rule (Notion's, and the web's own for links): whatever acts
+   * on a click shows the hand, Tailwind 4 having given buttons the arrow.
+   * A disabled control keeps the arrow (form controls say not-allowed), and
+   * so do the items of an open menu or list, as in native menus. Text fields
+   * show the caret; a resize handle shows its own (col-resize).
+   */
+  :is(
+    button,
+    [role="button"],
+    [role="checkbox"],
+    [role="radio"],
+    [role="switch"],
+    [role="tab"],
+    summary,
+    select,
+    input:is([type="checkbox"], [type="radio"], [type="file"])
+  ):not(
+    :disabled,
+    [aria-disabled="true"],
+    [data-disabled],
+    [role="option"],
+    [role^="menuitem"]
+  ),
+  label:has(
+    :is(
+      [role="checkbox"],
+      [role="radio"],
+      [role="switch"],
+      input:is([type="checkbox"], [type="radio"], [type="file"])
+    ):not(:disabled, [aria-disabled="true"], [data-disabled])
+  ) {
+    cursor: pointer;
+  }
+
+  /*
+   * Scrollbars as in Linear or Vercel: thin, no track, a rounded thumb in
+   * the neutral scale (it follows the theme), a shade darker on hover. The
+   * standard properties drive Chrome and Firefox; Safari reads the
+   * ::-webkit-scrollbar ones, where the transparent border insets the thumb.
+   */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--neutral-300) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-clip: content-box;
+    background-color: var(--neutral-300);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--neutral-400);
+  }
+}

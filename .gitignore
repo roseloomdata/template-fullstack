@@ -1,0 +1,46 @@
+# --- Python ---
+__pycache__/
+*.py[oc]
+*.egg-info
+build/
+wheels/
+.venv
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# --- Node / frontend ---
+node_modules/
+dist/
+*.tsbuildinfo
+# Intermediate file produced by `npm run gen:api` (schema.d.ts is the tracked output)
+frontend/openapi.json
+
+# --- Secrets and environment ---
+.env
+.env.*
+!.env.example
+
+# --- Playwright MCP output (screenshots may show personal data) ---
+.playwright-mcp/
+
+# --- OS and editors ---
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+# Keep the shared workspace settings, ignore personal ones
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# --- Logs ---
+*.log
+logs/
+
+# --- Clever Cloud ---
+# Local link to the applications (clever link); CI links on its own.
+.clever.json

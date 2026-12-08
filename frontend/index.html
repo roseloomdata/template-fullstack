@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f7f9" />
+    <title>App</title>
+    <!--
+      First paint, before the CSS and the JS: the language and the page's
+      background in the right theme, so a reload never flashes white. Its
+      hash is allowed by the backend's Content-Security-Policy.
+    -->
+    <script>
+      try {
+        var locale = localStorage.getItem('app.locale')
+        document.documentElement.lang =
+          locale === 'fr' || locale === 'en'
+            ? locale
+            : navigator.language.toLowerCase().indexOf('fr') === 0
+              ? 'fr'
+              : 'en'
+        var theme = localStorage.getItem('app.theme')
+        if (
+          theme === 'dark' ||
+          ((theme === null || theme === 'auto') &&
+            matchMedia('(prefers-color-scheme: dark)').matches)
+        )
+          document.documentElement.classList.add('dark')
+      } catch (e) {}
+    </script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: var(--background, #f7f7f9);
+      }
+      html.dark,
+      html.dark body {
+        background: #121216;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,79 @@
+# Ruff: lint rules and formatting for the backend (`make lint`, `make format`, pre-commit).
+target-version = "py313"
+line-length = 88
+
+[lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "N",        # pep8-naming
+    "UP",       # pyupgrade
+    "B",        # bugbear
+    "A",        # shadowed builtins
+    "C4",       # comprehensions
+    "C90",      # mccabe complexity ([lint.mccabe])
+    "DTZ",      # naive datetimes: every timestamp is timezone-aware
+    "T10",      # debugger left behind
+    "T20",      # print: use logging
+    "S",        # bandit (security)
+    "ASYNC",    # blocking calls in async code
+    "FAST",     # FastAPI
+    "PT",       # pytest style
+    "RET",      # return
+    "SIM",      # simplify
+    "PIE",
+    "RSE",
+    "TID",      # tidy imports
+    "PTH",      # pathlib over os.path
+    "ERA",      # commented-out code
+    "BLE",      # blind except
+    "LOG", "G", # logging
+    "PERF",
+    "FURB",
+    "PL",       # pylint
+    "RUF",
+]
+ignore = [
+    "E501",     # line length is the formatter's job; long strings stay whole
+    "PLR0917",  # positional-argument count: PLR0913 already counts them all
+    "PLR2004",  # magic values: status codes, sizes, thresholds read fine inline
+    "PLC0415",  # local imports break import cycles between app modules
+    "PLW2901",  # reassigning a loop variable reads well
+    "N818",     # exception names say what happened
+    "RUF001", "RUF002", "RUF003",  # French typography (« », ’, non-breaking spaces)
+]
+
+[lint.per-file-ignores]
+"tests/**" = [
+    "S101",     # pytest's assert
+    "S105", "S106",  # test passwords and tokens
+    "S311",     # random test data, not secrets
+    "S608",     # SQL built from fixed table names
+    "PT018",    # composite assertions
+]
+"app/routes/**" = [
+    "B006",     # FastAPI copies a list default (Query() = []) on each request
+]
+"migrations/**" = [
+    "ERA001",
+    "S608",     # data migrations build SQL from constants
+]
+
+[lint.mccabe]
+max-complexity = 15
+
+[lint.pylint]
+max-args = 7
+max-returns = 6
+max-branches = 12
+max-statements = 50
+
+[lint.isort]
+known-first-party = ["app"]
+
+[lint.flake8-pytest-style]
+fixture-parentheses = false
+
+[format]
+docstring-code-format = true

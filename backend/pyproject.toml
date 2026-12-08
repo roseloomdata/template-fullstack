@@ -1,0 +1,41 @@
+[project]
+name = "app"
+version = "0.1.0"
+description = "Backend: FastAPI, async SQLAlchemy, PostgreSQL"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi>=0.163.2",
+    "psycopg[binary]>=3.2",
+    "pydantic-settings>=2.16.2",
+    "sqlalchemy[asyncio]>=2.0",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[dependency-groups]
+dev = [
+    "coverage[toml]>=7.17.3",
+    "httpx2>=2.18.1",
+    "pytest>=9.2.0",
+    "radon>=6.0.1",
+    "ruff>=0.17.4",
+    "ty>=0.0.100",
+    "xenon>=0.9.3",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+# Async SQLAlchemy runs on greenlets: without this, coverage loses the
+# code after each await.
+concurrency = ["greenlet", "thread"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+sort = "cover"
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]
