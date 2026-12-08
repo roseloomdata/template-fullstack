@@ -7,6 +7,12 @@ frontend/dist
 backend/.env
 **/.env
 .git
+.github
+.playwright-mcp
 infra
+backend/tests
+backend/htmlcov
+**/.coverage*
+frontend/coverage
 *.md
 !backend/README.md
