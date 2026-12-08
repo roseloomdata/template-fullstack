@@ -1,15 +1,17 @@
+import uuid
 from collections.abc import AsyncIterator
-from typing import Annotated
+from datetime import datetime
+from typing import Annotated, Any, ClassVar
 
 from fastapi import Depends, Request
-from sqlalchemy import MetaData
+from sqlalchemy import DateTime, MetaData, func
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
     async_sessionmaker,
     create_async_engine,
 )
-from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 # Explicit constraint names keep Alembic migrations stable and readable.
 NAMING_CONVENTION = {
@@ -23,6 +25,37 @@ NAMING_CONVENTION = {
 
 class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
+
+
+class Entity:
+    """The columns every table has: mix it into each model,
+    `class Item(Entity, Base)`.
+
+    The id is drawn in Python, so it is known before the insert, and by the
+    database for rows inserted in plain SQL. `updated_at` follows each UPDATE
+    made through the ORM. Neither timestamp is indexed here: index the
+    columns each table filters and sorts on (see `app.core.pagination`).
+    """
+
+    # Read back in the INSERT's or UPDATE's RETURNING: in async code, an
+    # expired attribute cannot be loaded on access.
+    __mapper_args__: ClassVar[dict[str, Any]] = {"eager_defaults": True}
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        primary_key=True,
+        default=uuid.uuid4,
+        server_default=func.gen_random_uuid(),
+        sort_order=-10,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), sort_order=10
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        sort_order=10,
+    )
 
 
 def create_engine(database_url: str) -> AsyncEngine:
