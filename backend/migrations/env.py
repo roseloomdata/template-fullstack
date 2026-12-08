@@ -2,7 +2,7 @@ import asyncio
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import pool
+from sqlalchemy import pool, text
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
@@ -55,6 +55,10 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
+# Any constant: the key of the lock below, the same for every instance.
+MIGRATION_LOCK_KEY = 7_430_915_201
+
+
 def do_run_migrations(connection: Connection) -> None:
     context.configure(
         connection=connection,
@@ -62,6 +66,13 @@ def do_run_migrations(connection: Connection) -> None:
     )
 
     with context.begin_transaction():
+        # Several instances starting at once each run `alembic upgrade head`
+        # (the Dockerfile's CMD): one migrates, the others wait here, then
+        # read the version it left and find nothing to do. Released when the
+        # transaction ends, even if the process dies.
+        connection.execute(
+            text("SELECT pg_advisory_xact_lock(:key)"), {"key": MIGRATION_LOCK_KEY}
+        )
         context.run_migrations()
 
 
