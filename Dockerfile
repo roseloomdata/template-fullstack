@@ -22,7 +22,8 @@ FROM python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de
 ENV PATH=/app/backend/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     FRONTEND_DIST=/app/frontend \
-    PORT=8080
+    PORT=8080 \
+    MIGRATE_ON_START=true
 # Security fixes published since the base image was built; no pip, whose
 # vendored libraries would only add known flaws; never run as root.
 RUN apt-get update \
@@ -37,8 +38,5 @@ COPY --from=frontend /build/frontend/dist /app/frontend
 USER app
 
 EXPOSE 8080
-# Migrations first (idempotent), then the server. --no-proxy-headers: the
-# app itself reads the client's address from X-Forwarded-For, trusting only
-# the entries its proxies appended (TRUSTED_PROXY_HOPS, app.core.middleware);
-# uvicorn's own handling would take the leftmost one, which the client writes.
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port \"$PORT\" --no-proxy-headers --no-server-header"]
+# Migrations (unless MIGRATE_ON_START=false), then the server.
+CMD ["./start.sh"]

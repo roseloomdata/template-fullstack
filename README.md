@@ -70,5 +70,8 @@ The template deploys nowhere by itself: the `Dockerfile` builds one image (backe
 | `SECRET_KEY` | A long random value (`openssl rand -hex 32`); the app refuses to start without one in production |
 | `TRUSTED_PROXY_HOPS` | How many proxies or load balancers sit in front of the app (usually `1`) |
 | `PORT` | Optional, if the host chooses the port |
+| `MIGRATE_ON_START` | Optional: `false` to skip the migrations on start (see below) |
+
+By default every instance applies the migrations as it starts (one at a time, behind a PostgreSQL lock), so the image works with no setup. If the host has a release step that runs once before the new instances start (a pre-deploy command, a Kubernetes Job), run the migrations there with the same image, `alembic upgrade head`, and set `MIGRATE_ON_START=false`: a long migration then no longer delays the start, a failed one stops the deployment instead of every instance, and the app itself may run with a database role that cannot change the schema.
 
 To deploy from the CI, add a job after the others in `ci.yml`, for pushes to `main`, with the host's secrets in a GitHub environment. Secrets never go in the repository.
