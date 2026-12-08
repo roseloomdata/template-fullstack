@@ -17,6 +17,8 @@ make dev                                # PostgreSQL, migrations, backend :8000,
 - Application: <http://localhost:5173>
 - API and its OpenAPI documentation: <http://localhost:8000/docs>
 
+The test database, `app_test`, is created by `infra/dev/init-test-db.sql`, which PostgreSQL runs only when its volume is first created. If the tests fail because `app_test` does not exist (a volume older than the script), recreate the volume: `docker compose down -v`, then `make up` (this erases the local data).
+
 ## Starting a new project from this template
 
 1. On GitHub, **Use this template** › **Create a new repository**.
