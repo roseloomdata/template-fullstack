@@ -83,10 +83,24 @@ const CODES: Record<string, Entry> = {
     fr: 'Une erreur inattendue est survenue. Réessayez ; si elle persiste, contactez le support.',
     en: 'An unexpected error occurred. Try again; if it persists, contact support.',
   },
+  // app/core/pagination.py
+  invalid_cursor: {
+    fr: 'La liste a changé. Rechargez la page.',
+    en: 'The list has changed. Reload the page.',
+  },
   // app/routes/items.py
   item_not_found: {
     fr: 'Cet élément n’existe pas ou plus.',
     en: 'This item does not exist or no longer exists.',
+  },
+  // app/routes/categories.py
+  category_not_found: {
+    fr: 'Cette catégorie n’existe pas ou plus.',
+    en: 'This category does not exist or no longer exists.',
+  },
+  category_exists: {
+    fr: 'La catégorie « {name} » existe déjà.',
+    en: 'The category “{name}” already exists.',
   },
 }
 

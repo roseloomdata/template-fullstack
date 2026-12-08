@@ -2,7 +2,7 @@
 
 Rose Loom Data's starting point for a full-stack web app: a FastAPI backend on PostgreSQL and a React frontend, served together from one Docker image, with linting, tests, CI and deployment to Clever Cloud already in place.
 
-It ships one example resource, **items** (a list to create, tick and delete), end to end: table, migration, API, tests, typed client and page. Replace it with your own domain.
+It ships one example domain end to end: **items** (a paginated list to create, tick and delete), each filed under an optional **category** (a second table, to show a foreign key and how to load it). Table, migration, API, tests, typed client and pages. Replace it with your own domain.
 
 ## Getting started
 
@@ -21,7 +21,7 @@ make dev                                # PostgreSQL, migrations, backend :8000,
 
 1. On GitHub, **Use this template** › **Create a new repository**.
 2. Rename the app: `APP_NAME` in `backend/.env`, `appName` in `frontend/src/i18n/locales/*/common.ts`, the `<title>` in `frontend/index.html`, `frontend/public/favicon.svg`.
-3. Replace the example: `backend/app/models/items.py`, `backend/app/routes/items.py`, its migration, `backend/tests/test_items.py`, `frontend/src/api/items.ts`, `frontend/src/pages/ItemsPage.tsx` and the `items` locales.
+3. Replace the example: `backend/app/models/{items,categories}.py`, `backend/app/routes/{items,categories}.py`, its migration, `backend/tests/test_{items,categories}.py`, `frontend/src/api/{items,categories}.ts`, `frontend/src/pages/{Items,Categories}Page.tsx` and the `items` and `categories` locales. Keep `Entity` (`app/core/db.py`) and `app/core/pagination.py`: your models and lists build on them.
 4. Deployment: create a Docker application and a PostgreSQL add-on on Clever Cloud, then set `CLEVER_TOKEN`, `CLEVER_SECRET` and `CLEVER_APP_ID` in the repository's « prod » environment (see below).
 
 ## Commands

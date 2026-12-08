@@ -2,13 +2,15 @@ const items = {
   title: 'Éléments',
   description:
     'La ressource d’exemple du template : remplacez-la par votre domaine.',
+  categories: 'Catégories',
   newPlaceholder: 'Nouvel élément',
+  category: 'Catégorie',
+  noCategory: 'Sans catégorie',
   add: 'Ajouter',
   toggle: 'Marquer « {{title}} » comme fait',
   delete: 'Supprimer « {{title}} »',
   deleted: 'Élément supprimé',
-  count_one: '{{count}} élément',
-  count_other: '{{count}} éléments',
+  more: 'Afficher plus',
   empty: {
     title: 'Aucun élément',
     text: 'Ajoutez-en un avec le champ ci-dessus.',

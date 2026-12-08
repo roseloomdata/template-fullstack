@@ -15,7 +15,7 @@ from app.core.middleware import (
     SecurityHeadersMiddleware,
     inline_script_hashes,
 )
-from app.routes import health, items
+from app.routes import categories, health, items
 
 MIN_SECRET_KEY_LENGTH = 32
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
@@ -57,7 +57,7 @@ app = FastAPI(
     redoc_url=None,
     openapi_url=None if settings.production else "/openapi.json",
 )
-for routes in (health, items):
+for routes in (health, categories, items):
     app.include_router(routes.router)
 
 errors.install(app)

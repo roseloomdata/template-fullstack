@@ -1,6 +1,6 @@
 # template-fullstack
 
-A full-stack web app: FastAPI backend on PostgreSQL, React frontend, one Docker image deployed to Clever Cloud. It ships one example resource, **items**, end to end; new domains follow its shape. See [README.md](README.md) for setup and commands.
+A full-stack web app: FastAPI backend on PostgreSQL, React frontend, one Docker image deployed to Clever Cloud. It ships one example domain, **items** filed under **categories**, end to end; new domains follow its shape. See [README.md](README.md) for setup and commands.
 
 ## Repository
 
@@ -31,6 +31,10 @@ cd backend && uv run alembic revision --autogenerate -m "..."   # then read the 
 - `backend/app/` is organized as: `core/` (config, db, errors, middleware, logs), `models/` (one module per domain, all re-exported by `app.models`), `routes/` (one router per domain; `main.py` only assembles the app). Put new code in its domain's module, never at the root of `app/`.
 - Async SQLAlchemy 2 with psycopg 3; the `Session` dependency from `app.core.db`. Every schema change is an Alembic migration, and you must review what autogenerate wrote (ruff formats it on creation).
 - Table and column names are in English and singular.
+- Every model is `class Thing(Entity, Base)` (`app/core/db.py`): a UUID `id`, `created_at` and `updated_at`, read back after each write (`eager_defaults`, since async code cannot lazy-load an expired attribute).
+- Relationships are `lazy="raise"`: each query loads what it returns (`joinedload` for many-to-one, `selectinload` for collections), so an N+1 fails loudly instead of running. Index every foreign key and choose its `ondelete`.
+- Lists that grow with use are paginated by cursor, newest first, with `newest_first` and `Page[...]` from `app/core/pagination.py`, plus an index on `(created_at, id)`; the frontend reads them with `useInfiniteQuery` and patches every loaded page (`patchItems` in `src/api/items.ts`). A short reference list (categories) is capped instead.
+- In a PATCH, a field sent as `null` is not a field left out: check `body.model_fields_set`.
 - The API speaks English: errors are raised as `ApiError(status, "code", "English detail.", **params)` (`app/core/errors.py`), every error answer has the same JSON shape (`code`, `detail`, `params`, `request_id`), and the frontend shows the code's sentence in the user's language (`frontend/src/lib/errorMessages.ts`): add every new code there.
 - Tests hit a real PostgreSQL database (`app_test`); add each new table to `TABLES` in `tests/conftest.py`. Use the `client` fixture.
 - Avoid N+1 queries: load relations in one go, index filtered and sorted columns, paginate lists.

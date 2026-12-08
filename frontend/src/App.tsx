@@ -21,6 +21,13 @@ const router = createBrowserRouter([
               Component: (await import('@/pages/ItemsPage')).ItemsPage,
             }),
           },
+          {
+            path: 'categories',
+            lazy: async () => ({
+              Component: (await import('@/pages/CategoriesPage'))
+                .CategoriesPage,
+            }),
+          },
           { path: '*', element: <RouteError /> },
         ],
       },

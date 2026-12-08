@@ -22,7 +22,7 @@ from app.core.config import settings
 BACKEND = Path(__file__).resolve().parent.parent
 
 # Every table the tests write to, emptied after each test. Add yours.
-TABLES = ["item"]
+TABLES = ["item", "category"]
 
 
 def sql(query: str) -> None:
