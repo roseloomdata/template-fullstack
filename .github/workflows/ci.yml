@@ -6,7 +6,7 @@ on:
   pull_request:
 
 # A newer push to a pull request replaces its run; on main every run goes to
-# the end, so a deploy is never cut halfway (they queue instead).
+# the end (they queue instead).
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -205,43 +205,16 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # Production: only main, only once every job that ran passes. GitHub pushes
-  # the commit to Clever Cloud (which has no access to GitHub), where the app
-  # is built from the Dockerfile. Deployed only when its files differ from
-  # what it runs (its deployed commit, read from Clever Cloud). Secrets and
-  # the app id live in the « prod » environment (Settings › Environments).
-  # Without CLEVER_TOKEN (a fresh repository), the job does nothing.
-  deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !failure() && !cancelled() && needs.changes.outputs.app == 'true'
-    needs: [changes, backend, frontend, security]
+  # The production image builds: what any host runs (a container platform,
+  # Kubernetes, a VM with Docker). Built, never pushed: deploying is up to
+  # each project.
+  image:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    environment: prod
-    concurrency:
-      group: deploy-production
-      cancel-in-progress: false
-    env:
-      CLEVER_TOKEN: ${{ secrets.CLEVER_TOKEN }}
-      CLEVER_SECRET: ${{ secrets.CLEVER_SECRET }}
-      CLEVER_APP_ID: ${{ secrets.CLEVER_APP_ID }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Clever Cloud receives the commit as a git push: the whole history.
-          fetch-depth: 0
           persist-credentials: false
-      - name: Deploy the app to Clever Cloud
-        run: |
-          if [ -z "$CLEVER_TOKEN" ] || [ -z "$CLEVER_APP_ID" ]; then
-            echo "Clever Cloud is not configured (CLEVER_TOKEN, CLEVER_APP_ID): not deployed." | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          npx --yes clever-tools@5.4.0 link "$CLEVER_APP_ID" --alias app
-          deployed=$(npx --yes clever-tools@5.4.0 status --alias app --format json | jq -r '.commit // empty')
-          if [ -n "$deployed" ] && git cat-file -e "$deployed^{commit}" 2>/dev/null &&
-            git diff --quiet "$deployed" HEAD -- . ':(exclude)docs' ':(exclude)*.md' ':(exclude).github' ':(exclude).claude'; then
-            echo "The app is unchanged since its deployed commit: not deployed." | tee -a "$GITHUB_STEP_SUMMARY"
-          else
-            npx --yes clever-tools@5.4.0 deploy --alias app --same-commit-policy rebuild
-          fi
+      - name: Build
+        run: docker build --pull --tag app:ci .

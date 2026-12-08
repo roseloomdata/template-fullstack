@@ -40,7 +40,3 @@ Thumbs.db
 # --- Logs ---
 *.log
 logs/
-
-# --- Clever Cloud ---
-# Local link to the applications (clever link); CI links on its own.
-.clever.json

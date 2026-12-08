@@ -1,6 +1,6 @@
 # template-fullstack
 
-Rose Loom Data's starting point for a full-stack web app: a FastAPI backend on PostgreSQL and a React frontend, served together from one Docker image, with linting, tests, CI and deployment to Clever Cloud already in place.
+Rose Loom Data's starting point for a full-stack web app: a FastAPI backend on PostgreSQL and a React frontend, served together from one Docker image, with linting, tests and CI already in place. It assumes no hosting provider: the image runs wherever a container and a PostgreSQL database do.
 
 It ships one example domain end to end: **items** (a paginated list to create, tick and delete), each filed under an optional **category** (a second table, to show a foreign key and how to load it). Table, migration, API, tests, typed client and pages. Replace it with your own domain.
 
@@ -24,7 +24,7 @@ The test database, `app_test`, is created by `infra/dev/init-test-db.sql`, which
 1. On GitHub, **Use this template** › **Create a new repository**.
 2. Rename the app: `APP_NAME` in `backend/.env`, `appName` in `frontend/src/i18n/locales/*/common.ts`, the `<title>` in `frontend/index.html`, `frontend/public/favicon.svg`.
 3. Replace the example: `backend/app/models/{items,categories}.py`, `backend/app/routes/{items,categories}.py`, its migration, `backend/tests/test_{items,categories}.py`, `frontend/src/api/{items,categories}.ts`, `frontend/src/pages/{Items,Categories}Page.tsx` and the `items` and `categories` locales. Keep `Entity` (`app/core/db.py`) and `app/core/pagination.py`: your models and lists build on them.
-4. Deployment: create a Docker application and a PostgreSQL add-on on Clever Cloud, then set `CLEVER_TOKEN`, `CLEVER_SECRET` and `CLEVER_APP_ID` in the repository's « prod » environment (see below).
+4. Deployment: choose a host and add its deploy step yourself (see [Deployment](#deployment)).
 
 ## Commands
 
@@ -55,8 +55,20 @@ infra/      Local service init scripts
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org): `type(scope)!: description`, with `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore` or `revert`. The `commit-msg` hook (`make hooks`) refuses any other message, and CI checks pull request titles, which become the commit on `main` when squash-merged.
 
-## Continuous integration and deployment
+## Continuous integration
 
-Every push and pull request runs [the CI](.github/workflows/ci.yml): backend (lint with security and complexity rules, types, dependency audit, complexity gate, tests with coverage), frontend (dependency audit, lint, unit tests, build, duplication gate) and a Trivy scan of the repository. A [weekly job](.github/workflows/image-scan.yml) scans the production image. Dependabot proposes updates every week.
+Every push and pull request runs [the CI](.github/workflows/ci.yml): backend (lint with security and complexity rules, types, dependency audit, complexity gate, tests with coverage), frontend (dependency audit, lint, unit tests, build, duplication gate), a build of the production image and a Trivy scan of the repository. A [weekly job](.github/workflows/image-scan.yml) scans the production image. Dependabot proposes updates every week.
 
-On a push to `main` that passes, the CI deploys the app to [Clever Cloud](https://www.clever.cloud), built from the `Dockerfile`, as long as the « prod » environment holds `CLEVER_TOKEN`, `CLEVER_SECRET` and `CLEVER_APP_ID` (otherwise the deploy step is skipped). On Clever Cloud, set `PUBLIC_URL` (https), `SECRET_KEY` (`openssl rand -hex 32`), `TRUSTED_PROXY_HOPS=1` and `DATABASE_URL` (`postgresql+psycopg://…`, from the PostgreSQL add-on). Secrets never go in the repository.
+## Deployment
+
+The template deploys nowhere by itself: the `Dockerfile` builds one image (backend and built frontend) that any host can run. On start, it applies the migrations, then serves on `PORT` (8080 by default). Set:
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | `postgresql+psycopg://user:password@host:5432/name` |
+| `PUBLIC_URL` | The app's public address, in `https://`: it turns the production guards on |
+| `SECRET_KEY` | A long random value (`openssl rand -hex 32`); the app refuses to start without one in production |
+| `TRUSTED_PROXY_HOPS` | How many proxies or load balancers sit in front of the app (usually `1`) |
+| `PORT` | Optional, if the host chooses the port |
+
+To deploy from the CI, add a job after the others in `ci.yml`, for pushes to `main`, with the host's secrets in a GitHub environment. Secrets never go in the repository.

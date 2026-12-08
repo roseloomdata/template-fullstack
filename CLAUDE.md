@@ -1,6 +1,6 @@
 # template-fullstack
 
-A full-stack web app: FastAPI backend on PostgreSQL, React frontend, one Docker image deployed to Clever Cloud. It ships one example domain, **items** filed under **categories**, end to end; new domains follow its shape. See [README.md](README.md) for setup and commands.
+A full-stack web app: FastAPI backend on PostgreSQL, React frontend, one Docker image that runs on any host (no provider is assumed). It ships one example domain, **items** filed under **categories**, end to end; new domains follow its shape. See [README.md](README.md) for setup and commands.
 
 ## Repository
 

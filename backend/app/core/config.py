@@ -22,7 +22,8 @@ class Settings(BaseSettings):
     # Proxies in front of the app that each append the address they received
     # the connection from to X-Forwarded-For: the client is that many entries
     # from the right (app.core.middleware). 0: the header is ignored, the
-    # socket's peer is the client. Clever Cloud: 1 (its load balancers).
+    # socket's peer is the client. Set it to 1 behind one load balancer or
+    # reverse proxy.
     trusted_proxy_hops: int = 0
 
     # Database

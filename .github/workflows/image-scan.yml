@@ -1,6 +1,6 @@
 name: Image scan
 
-# The production image, built as Clever Cloud builds it, scanned each week
+# The production image, built from the Dockerfile, scanned each week
 # for known vulnerabilities in its system packages and libraries: new ones
 # are published every day, long after a commit passed CI.
 on:
