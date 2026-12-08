@@ -1,4 +1,24 @@
-# template-fullstack
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logotype-dark.svg">
+    <img src="docs/assets/logotype.svg" alt="Rose Loom Data" height="64">
+  </picture>
+</p>
+
+<h1 align="center">template-fullstack</h1>
+
+<p align="center">
+  A full-stack web app, ready to build on: FastAPI, PostgreSQL and React in one Docker image.
+</p>
+
+<p align="center">
+  <a href="https://github.com/roseloomdata/template-fullstack/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/roseloomdata/template-fullstack/ci.yml?branch=main&style=flat-square&label=CI&labelColor=17191c"></a>
+  <img alt="Python 3.13" src="https://img.shields.io/badge/Python-3.13-2d3238?style=flat-square&labelColor=17191c">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-async%20SQLAlchemy-2d3238?style=flat-square&labelColor=17191c">
+  <img alt="PostgreSQL 17" src="https://img.shields.io/badge/PostgreSQL-17-2d3238?style=flat-square&labelColor=17191c">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-2d3238?style=flat-square&labelColor=17191c">
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-5560e6?style=flat-square&labelColor=17191c"></a>
+</p>
 
 Rose Loom Data's starting point for a full-stack web app: a FastAPI backend on PostgreSQL and a React frontend, served together from one Docker image, with linting, tests and CI already in place. It assumes no hosting provider: the image runs wherever a container and a PostgreSQL database do.
 
